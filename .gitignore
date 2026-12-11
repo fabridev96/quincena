@@ -29,6 +29,7 @@ Thumbs.db
 /blueprint/plutus.json
 
 # Local devnet files (made by `just test`)
+/off-chain/deployments/devnet.json
 /devnet/.yaci-devnet.log
 /devnet/logs/
 /devnet/yaci-cli.history

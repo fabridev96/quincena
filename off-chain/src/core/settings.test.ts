@@ -28,26 +28,32 @@ describe("ProtocolSettings off-chain", () => {
   });
 
   it("binds the instance to its seed UTxO", () => {
-    const other = { ...DEPLOYMENT, seedUtxo: { ...DEPLOYMENT.seedUtxo, outputIndex: 1 } };
+    const other = {
+      ...DEPLOYMENT,
+      seedUtxo: { ...DEPLOYMENT.seedUtxo, outputIndex: 1 },
+    };
     expect(settingsRefFor(other, 0).policyId).not.toBe(
       settingsRefFor(DEPLOYMENT, 0).policyId,
     );
   });
 
-  it.each([true, false])("round-trips pause_protocol = %s through the datum", (paused) => {
-    const cbor = serializeData(
-      settingsDatumToData({
-        current: protocolSettingsData(paused),
-        next: protocolSettingsData(!paused),
-        nextApply: 1_700_000_000_000,
-      }),
-      "Mesh",
-    );
-    expect(decodeSettings(cbor).state).toEqual({
-      paused,
-      pending: { paused: !paused, applyAfter: 1_700_000_000_000 },
-    });
-  });
+  it.each([true, false])(
+    "round-trips pause_protocol = %s through the datum",
+    (paused) => {
+      const cbor = serializeData(
+        settingsDatumToData({
+          current: protocolSettingsData(paused),
+          next: protocolSettingsData(!paused),
+          nextApply: 1_700_000_000_000,
+        }),
+        "Mesh",
+      );
+      expect(decodeSettings(cbor).state).toEqual({
+        paused,
+        pending: { paused: !paused, applyAfter: 1_700_000_000_000 },
+      });
+    },
+  );
 
   it("decodes a datum with no pending proposal", () => {
     const cbor = serializeData(

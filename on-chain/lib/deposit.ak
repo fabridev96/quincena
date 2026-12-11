@@ -57,15 +57,38 @@ pub fn validate(
   name: AssetName,
   tx: Transaction,
 ) -> Bool {
-  // Quincena accepts new deposits.
+  let deposit = find_deposit(config, tx)
+  expect InlineDatum(raw_datum) = deposit.datum
+  expect datum: VestingDatum = raw_datum
+
+  // A total of 1 vests only at `end_time`, because the vesting contract rounds
+  // down. So the certificate stays with the money until then.
+  let certificate = VestedAsset { policy: policy_id, name, total: 1 }
+  let payment = find_payment(datum.vesting, certificate)
+
+  and {
+    accepts_deposits(config, tx),
+    name == certificate_name(datum, payment),
+    payment.total > 0,
+    schedule_is_valid(config, datum, tx),
+    holds_exactly(deposit, payment, certificate),
+    fee_is_paid(config, payment, name, tx),
+  }
+}
+
+/// New deposits are not paused.
+fn accepts_deposits(config: Config, tx: Transaction) -> Bool {
   let settings = protocol_settings.read(
     tx,
     config.settings_policy,
     config.settings_token_name,
   )
-  expect !settings.pause_protocol
+  !settings.pause_protocol
+}
 
-  // There is exactly one deposit, at the vesting script and with no stake key.
+/// The only output at the vesting script. It has no stake key, so nobody keeps
+/// the staking rewards. Fails if there are more, so none can be hidden.
+fn find_deposit(config: Config, tx: Transaction) -> Output {
   expect [deposit] = list.filter(
     tx.outputs,
     fn(output) {
@@ -74,29 +97,22 @@ pub fn validate(
   )
   expect deposit.address == address.from_script(config.vesting_script)
   expect deposit.reference_script == None
+  deposit
+}
 
-  // Its datum is readable by the vesting contract.
-  expect InlineDatum(raw_datum) = deposit.datum
-  expect datum: VestingDatum = raw_datum
-
-  // It locks two assets: the payment and this certificate. A total of 1 vests
-  // only at `end_time`, so the certificate stays with the money until then.
-  let certificate = VestedAsset { policy: policy_id, name, total: 1 }
-  expect [first, second] = datum.vesting
-  expect linear.bundle_well_formed(datum.vesting)
-  let payment = if first == certificate {
+/// The asset next to the certificate. Fails unless there are exactly two
+/// assets, in the order that the vesting contract needs.
+fn find_payment(
+  bundle: List<VestedAsset>,
+  certificate: VestedAsset,
+) -> VestedAsset {
+  expect linear.bundle_well_formed(bundle)
+  expect [first, second] = bundle
+  if first == certificate {
     second
   } else {
     expect second == certificate
     first
-  }
-
-  and {
-    name == certificate_name(datum, payment),
-    payment.total > 0,
-    schedule_is_valid(config, datum, tx),
-    holds_exactly(deposit, payment, certificate),
-    fee_is_paid(config, payment, name, tx),
   }
 }
 

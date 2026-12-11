@@ -43,6 +43,19 @@ build: build-on-chain build-off-chain
 test: build-on-chain test-on-chain test-off-chain test-integration
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
 
+# --- Code style ---
+# Check the format, the types, the structure and the language. Changes nothing.
+lint:
+    @just -f on-chain/Justfile lint
+    @just -f off-chain/Justfile lint
+    @node scripts/check-english.mjs
+    @echo '{{BOLD + GREEN}}✓ Lint complete{{NORMAL}}'
+
+# Format the code.
+fmt:
+    @just -f on-chain/Justfile fmt
+    @just -f off-chain/Justfile fmt
+
 clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean

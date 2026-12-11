@@ -1,11 +1,16 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
+// Library entry point: the protocol, with no Node-only dependencies, so that a
+// backend or a browser can import it:
 //
-//   import { GiftCardContract, ProtocolSettings } from "quincena-off-chain";
+//   import { ProtocolSettings, Quincena } from "quincena-off-chain";
 //
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables, persisting the Settings deployment) live behind the
-// "quincena-off-chain/node" subpath so they never reach a browser
-// bundle.
-export * from "./contract.js";
-export * from "./settings.js";
+// Node-only helpers are in "quincena-off-chain/node".
+export * from "./core/address.js";
+export * from "./core/assets.js";
+export * from "./core/blueprint.js";
+export * from "./core/certificate.js";
+export * from "./core/chain.js";
+export * from "./core/deposit.js";
+export * from "./core/deposit-reader.js";
+export * from "./core/quincena.js";
+export * from "./core/settings.js";
+export * from "./core/terms.js";

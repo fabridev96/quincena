@@ -13,6 +13,7 @@ quincena/
 ├── devnet/                     # Yaci DevKit (TypeScript)
 ├── blueprint/                  # CIP-57 Plutus blueprint (drop or build plutus.json here)
 ├── spec/                       # Protocol specification (plain Markdown)
+├── CONTRIBUTING.md             # Development principles
 └── README.md
 ```
 
@@ -21,8 +22,12 @@ quincena/
 ```bash
 just build    # Build all components (on-chain first, so the blueprint exists)
 just test     # Build the blueprint, then run every component's tests in order
+just lint     # Check the format, the types, the structure and the language
+just fmt      # Format the code
 just clean    # Remove build artifacts
 ```
+
+Our development principles are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Development
 
@@ -50,14 +55,14 @@ just test-off-chain
 
 ## contracts-library (beta)
 
-The gift card is gated by a **Settings** instance from IOG's [contracts-library](https://github.com/input-output-hk/contracts-library): while its `pause_protocol` flag is `true`, no gift card can be redeemed. The Settings validator ships precompiled in `@contracts-library/meshjs`, so it isn't in `blueprint/plutus.json`. Drive it from the off-chain component, launching Settings before creating any gift card:
+Quincena uses two contracts of IOG's [contracts-library](https://github.com/input-output-hk/contracts-library), not modified: **linear vesting** holds the money, and **Settings** can pause new deposits. Both ship precompiled in `@contracts-library/meshjs`, so they aren't in `blueprint/plutus.json`. Our own `deposit_certificate` policy checks each deposit: see [`spec/quincena.md`](spec/quincena.md).
 
 ```bash
-just -f off-chain/Justfile settings-init          # launch Settings (unpaused); saves settings.json
-just -f off-chain/Justfile create <name> <lovelace>
-just -f off-chain/Justfile pause                  # redeeming now fails
-just -f off-chain/Justfile unpause
-just -f off-chain/Justfile redeem <create-tx-hash>
+just -f off-chain/Justfile launch                 # deploy on this network
+just -f off-chain/Justfile deposit <contractor-address> <ada> <starts-in-minutes> <length-minutes>
+just -f off-chain/Justfile show <certificate>
+just -f off-chain/Justfile claim <certificate>    # contractor
+just -f off-chain/Justfile recover <certificate>  # client, after the recovery date
 ```
 
 The library is pre-release and not audited: its behavior and script hashes may change between v0.x versions.
@@ -72,9 +77,9 @@ just test-integration
 
 ## Network
 
-The active network is controlled by a single variable — `CARDANO_NETWORK` in [`.env`](.env) — which every component reads at runtime. This project is generated for **preview**:
+The active network is controlled by a single variable — `CARDANO_NETWORK` in [`.env`](.env) — which every component reads at runtime. Quincena runs on **preprod**:
 
 ```bash
-CARDANO_NETWORK=preview
+CARDANO_NETWORK=preprod
 ```
-To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require a [Demeter](https://demeter.run) API key for that network (`DEMETER_API_KEY`) — set it alongside `CARDANO_NETWORK` in `.env`.
+To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require a [Demeter](https://demeter.run) API key for that network (`DEMETER_API_KEY`). Keep it in `off-chain/.env.local`, which git ignores: `.env` is public.

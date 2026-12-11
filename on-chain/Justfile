@@ -1,10 +1,10 @@
 # On-chain component (Aiken + contracts-library, beta)
 # Part of quincena
 #
-# The Settings validator the gift card reads is not built here: it ships
-# precompiled in @contracts-library/meshjs. Deploy and update it from the
-# off-chain component (from the project root):
-#   just -f off-chain/Justfile settings-init
+# The Settings and vesting validators are not built here: they ship precompiled
+# in @contracts-library/meshjs. Deploy and update Settings from the off-chain
+# component (from the project root):
+#   just -f off-chain/Justfile launch
 #   just -f off-chain/Justfile pause
 #   just -f off-chain/Justfile unpause
 
@@ -14,6 +14,12 @@ build:
 
 test:
     @aiken check
+
+lint:
+    @aiken fmt --check
+
+fmt:
+    @aiken fmt
 
 clean:
     @rm -rf build/

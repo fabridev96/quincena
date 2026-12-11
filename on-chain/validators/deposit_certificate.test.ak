@@ -13,7 +13,7 @@ use contracts_library/vesting/linear
 use contracts_library/vesting/types.{VestedAsset, VestingDatum}
 use deposit.{Config, certificate_name, fee_for}
 use deposit_certificate.{Action, Burn, Certify}
-use helpers.{
+use test_helpers.{
   mock_output_reference, test_settings_policy, test_settings_token_name,
   with_settings,
 }
