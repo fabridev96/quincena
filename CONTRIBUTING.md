@@ -71,8 +71,8 @@ the opposite. `frontend/` uses `core` and `provider`, never `node` or `cli`.
 
 ## Safety
 
-- Never commit a seed phrase or an API key. They go in `off-chain/.env.local`,
-  which git ignores.
+- Never commit a seed phrase or an API key. They go in the `.env.local` of each
+  folder, which git ignores. A seed phrase never goes in `frontend/`.
 - If you change a contract, change [its specification](spec/quincena.md) in the
   same commit.
 - Pin the versions of contracts-library, and update the Aiken package and the
