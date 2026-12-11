@@ -60,12 +60,13 @@ ee81accba67c7c4ce570b50167d8853f80c61b3f0d19e24bee6cde6bf2c6bea0
 
 ## Deployed on preprod
 
-| What | Policy ID or script hash | Address |
-|------|--------------------------|---------|
-| **Deposit certificate**: our minting policy | `c08be610374180578be0391101058bee6e7ce70cd1fe43847dd3cfa3` | A minting policy has no address |
-| **Linear vesting**: holds the money (contracts-library) | `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1` | `addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq` |
-| **Settings**: can pause new deposits (contracts-library) | `3704b71f9208e25711c03072099499b175030793f1dd2288c10c66a3` | `addr_test1wqmsfdcljgywy4c3cqc8yzv5nxch2qc8j0ca6g5gcyxxdgcdq4e0f` |
-| **Treasury**: receives the 1% fee | Not a script | `addr_test1vpypu6ex6nd5raef4rrjvu8qw9lyq373ddn4s7jrjf5848cfnvcr0` |
+| Contract | Where it is |
+|----------|-------------|
+| **Deposit certificate**<br>Our minting policy | Policy ID:<br>`c08be610374180578be0391101058bee6e7ce70cd1fe43847dd3cfa3` |
+| **Linear vesting**<br>Holds the money (contracts-library) | Script hash:<br>`22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1`<br>Script address:<br>`addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq` |
+| **Settings**<br>Can pause new deposits (contracts-library) | Policy ID and script hash:<br>`3704b71f9208e25711c03072099499b175030793f1dd2288c10c66a3`<br>Script address:<br>`addr_test1wqmsfdcljgywy4c3cqc8yzv5nxch2qc8j0ca6g5gcyxxdgcdq4e0f` |
+
+The 1% fee goes to the treasury, a normal address: `addr_test1vpypu6ex6nd5raef4rrjvu8qw9lyq373ddn4s7jrjf5848cfnvcr0`.
 
 It was launched in transaction [`12a4f888…`](https://preprod.cardanoscan.io/transaction/12a4f888161289782e622bf298bacf512eb3011524a4eefa235fff8284d701cf), with [these parameters](off-chain/deployments/preprod.json). On preprod, the contractor has at least 5 minutes to withdraw after the end, so you can see the whole story quickly. The default for real use is 60 days.
 
@@ -101,6 +102,8 @@ CARDANO_INIT_REQUIRE_DEVNET=1 just test
 ```
 
 There are 63 tests for the contract and 106 for the TypeScript code. Twelve of them run the whole story on a local Cardano network. Without that variable, `just test` skips them if Yaci DevKit is not installed.
+
+The first time, Yaci DevKit downloads a Cardano node. If that is slow and the test gives up, run `yaci-devkit up --enable-yaci-store` once, wait until it is ready, stop it with Ctrl+C, and try again.
 
 ## The code
 
