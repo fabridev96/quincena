@@ -67,6 +67,19 @@ just -f off-chain/Justfile recover <certificate>  # client, after the recovery d
 
 The library is pre-release and not audited: its behavior and script hashes may change between v0.x versions.
 
+## Deployed on preprod
+
+| What | Policy ID or script hash | Address |
+|------|--------------------------|---------|
+| **Deposit certificate**: our own minting policy | `c08be610374180578be0391101058bee6e7ce70cd1fe43847dd3cfa3` | A minting policy has no address |
+| **Linear vesting**: holds the money (contracts-library) | `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1` | `addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq` |
+| **Settings**: can pause new deposits (contracts-library) | `3704b71f9208e25711c03072099499b175030793f1dd2288c10c66a3` | `addr_test1wqmsfdcljgywy4c3cqc8yzv5nxch2qc8j0ca6g5gcyxxdgcdq4e0f` |
+| **Treasury**: receives the fee | Not a script | `addr_test1vpypu6ex6nd5raef4rrjvu8qw9lyq373ddn4s7jrjf5848cfnvcr0` |
+
+It was launched in transaction [`12a4f888…`](https://preprod.cardanoscan.io/transaction/12a4f888161289782e622bf298bacf512eb3011524a4eefa235fff8284d701cf). Its parameters are in [`off-chain/deployments/preprod.json`](off-chain/deployments/preprod.json).
+
+The fee is 1%. On preprod, the contractor has at least **5 minutes** to claim after a period ends, so a demo can show the whole story. In real use, it would be 60 days, the default of `launch`.
+
 ## Devnet: Yaci DevKit
 
 The `devnet/` directory runs a local throwaway chain via Yaci DevKit. `just test-integration` spins it up, runs an integration smoke test, and tears it down; `just -f devnet/Justfile dev` starts a persistent devnet that off-chain components connect to automatically (via `.env`).
