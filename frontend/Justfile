@@ -1,0 +1,33 @@
+# Web app (React + Vite), on the preprod network.
+# Part of quincena
+#
+# It uses the protocol from ../off-chain/src: build that component first. The
+# tools that check the code (ESLint and Prettier) are the ones of ../off-chain.
+
+tools := "../off-chain/node_modules/.bin"
+prettier := tools / "prettier --config ../off-chain/.prettierrc.json --log-level warn"
+
+# Install dependencies only when needed.
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+# Open the app. It needs an API key in .env.local: see .env.example.
+dev: _install
+    @npm run --silent dev
+
+# Make the files of a website, in dist/.
+build: _install
+    @npm run --silent build -- --logLevel error
+
+# Check the types, the structure and the format.
+lint: _install
+    @npm run --silent typecheck
+    @{{tools}}/eslint .
+    @{{prettier}} --check .
+
+# Format the code.
+fmt: _install
+    @{{prettier}} --write .
+
+clean:
+    @rm -rf node_modules dist

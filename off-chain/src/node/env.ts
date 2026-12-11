@@ -2,25 +2,17 @@ import { existsSync } from "node:fs";
 
 import { config as loadDotenv } from "dotenv";
 
+import {
+  demeter,
+  isNetwork,
+  type Network,
+  NETWORK_IDS,
+  type ProviderConfig,
+} from "../provider/index.js";
+
 // Configuration, from environment variables and dotenv files.
 
-const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
 const DEFAULT_NETWORK = "preview";
-
-export type Network = keyof typeof NETWORK_IDS;
-
-/**
- * How this project reaches the chain:
- *
- * - "yaci": a local devnet, when INDEXER_URL is set. It needs no API key, and
- *   its faucet (YACI_ADMIN_URL) can fund wallets.
- * - "blockfrost": Demeter's Blockfrost-compatible API, with DEMETER_API_KEY.
- *
- * The devnet writes its variables to the shared ../.env while it runs.
- */
-export type ProviderConfig =
-  | { kind: "yaci"; url: string; adminUrl?: string | undefined }
-  | { kind: "blockfrost"; url: string };
 
 export type QuincenaEnv = {
   network: Network;
@@ -36,18 +28,19 @@ const read = (name: string): string => (process.env[name] ?? "").trim();
 
 function readNetwork(): Network | null {
   const name = read("CARDANO_NETWORK") || DEFAULT_NETWORK;
-  return Object.hasOwn(NETWORK_IDS, name) ? (name as Network) : null;
+  return isNetwork(name) ? name : null;
 }
 
+/**
+ * A local devnet when INDEXER_URL is set, else Demeter with DEMETER_API_KEY.
+ * The devnet writes its variables to the shared ../.env while it runs.
+ */
 function readProvider(network: Network): ProviderConfig | null {
   const url = read("INDEXER_URL");
   if (url) return { kind: "yaci", url, adminUrl: read("YACI_ADMIN_URL") || undefined };
 
-  // Demeter takes the key in the host name.
   const key = read("DEMETER_API_KEY");
-  if (!key) return null;
-  const host = `${key}.cardano-${network}.blockfrost-m1.demeter.run`;
-  return { kind: "blockfrost", url: `https://${host}/api/v0` };
+  return key ? demeter(network, key) : null;
 }
 
 /**

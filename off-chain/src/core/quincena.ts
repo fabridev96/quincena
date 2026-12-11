@@ -7,9 +7,7 @@ import {
   type NetworkInput,
   output,
   type PartEntry,
-  pubKeyAddress,
   referenceInput,
-  serializeAddressObj,
   TxBuilder,
   type TxWallet,
   validity,
@@ -25,7 +23,7 @@ import {
   vestingScriptAddress,
 } from "@contracts-library/meshjs";
 
-import { paymentKeyOf } from "./address.js";
+import { addressOfKey, paymentKeyOf } from "./address.js";
 import { assetOf, LOVELACE, unitOf } from "./assets.js";
 import {
   certificateName,
@@ -97,10 +95,7 @@ export class Quincena {
     this.policy = certificatePolicy(deployment);
     this.policyId = this.policy.policyId;
     this.vestingAddress = vestingScriptAddress(this.networkId);
-    this.treasuryAddress = serializeAddressObj(
-      pubKeyAddress(deployment.treasury),
-      this.networkId,
-    );
+    this.treasuryAddress = addressOfKey(deployment.treasury, this.networkId);
     this.builder = new TxBuilder({ network, provider });
     this.deposits = new DepositReader(provider, {
       policyId: this.policyId,
@@ -111,6 +106,11 @@ export class Quincena {
   /** The chain's clock (POSIX ms). */
   now(): Promise<number> {
     return chainTime(this.input.provider);
+  }
+
+  /** The address of the wallet. */
+  async walletAddress(): Promise<string> {
+    return (await this.builder.readPayer(this.input.wallet)).changeAddress;
   }
 
   /** Whether new deposits are paused. Claims and recoveries never are. */
@@ -171,11 +171,10 @@ export class Quincena {
 
   /** Work out the datum and the certificate of a deposit made by this wallet. */
   async planDeposit(terms: DepositTerms): Promise<DepositPlan> {
-    const { changeAddress } = await this.builder.readPayer(this.input.wallet);
     const payment = assetOf(terms.unit, terms.amount);
     const agreed: VestingDatum = {
       beneficiary: { kind: "key", hash: paymentKeyOf(terms.contractor) },
-      locker: { kind: "key", hash: paymentKeyOf(changeAddress) },
+      locker: { kind: "key", hash: paymentKeyOf(await this.walletAddress()) },
       vesting: [payment],
       startTime: terms.startTime,
       endTime: terms.endTime,

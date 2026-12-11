@@ -28,13 +28,23 @@ test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · MeshJS{{NORMAL}}'
     @just -f off-chain/Justfile test
 
+# --- Frontend (React) ---
+# Open the web app on preprod. It needs your API key: see frontend/.env.example.
+frontend: build-on-chain build-off-chain
+    @echo '{{BOLD + CYAN}}▶ frontend · running · React{{NORMAL}}'
+    @just -f frontend/Justfile dev
+
+build-frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · building · React{{NORMAL}}'
+    @just -f frontend/Justfile build
+
 # --- Devnet (Yaci DevKit) ---
 test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
 # --- Aggregate tasks ---
-build: build-on-chain build-off-chain
+build: build-on-chain build-off-chain build-frontend
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
 
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
@@ -48,6 +58,7 @@ test: build-on-chain test-on-chain test-off-chain test-integration
 lint:
     @just -f on-chain/Justfile lint
     @just -f off-chain/Justfile lint
+    @just -f frontend/Justfile lint
     @node scripts/check-english.mjs
     @echo '{{BOLD + GREEN}}✓ Lint complete{{NORMAL}}'
 
@@ -55,10 +66,12 @@ lint:
 fmt:
     @just -f on-chain/Justfile fmt
     @just -f off-chain/Justfile fmt
+    @just -f frontend/Justfile fmt
 
 clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean
+    just -f frontend/Justfile clean
     just -f devnet/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'

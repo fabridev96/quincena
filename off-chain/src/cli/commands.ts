@@ -1,5 +1,8 @@
 import { paymentKeyOf } from "../core/address.js";
 import { LOVELACE, parseAda } from "../core/assets.js";
+import { waitUntil } from "../core/chain.js";
+import type { Deposit } from "../core/deposit.js";
+import type { Quincena } from "../core/quincena.js";
 import { launchSettings } from "../core/settings.js";
 import {
   createWalletFromEnv,
@@ -7,7 +10,6 @@ import {
   loadDeployment,
   resolveNetwork,
   saveDeployment,
-  waitUntil,
 } from "../node/index.js";
 import { formatDeposit, formatRows, formatTime } from "./format.js";
 import { fundOnDevnet, openSession, requireEnv, send } from "./session.js";
@@ -136,9 +138,19 @@ async function deposit(args: string[]): Promise<void> {
   await show([certificate]);
 }
 
+async function findDeposit(
+  quincena: Quincena,
+  certificate: string | undefined,
+): Promise<Deposit> {
+  const found = await quincena.deposits.find(textArg(certificate));
+  if (found === null)
+    throw new Error("There is no open deposit with this certificate.");
+  return found;
+}
+
 async function show([certificate]: string[]): Promise<void> {
   const { quincena } = await openSession();
-  const found = await quincena.deposits.find(textArg(certificate));
+  const found = await findDeposit(quincena, certificate);
   console.log(formatDeposit(found, await quincena.now()));
 }
 
@@ -148,7 +160,7 @@ async function withdraw(
 ): Promise<void> {
   const session = await openSession();
   const { quincena } = session;
-  const found = await quincena.deposits.find(textArg(certificate));
+  const found = await findDeposit(quincena, certificate);
   await send(await quincena[kind](found), session);
 }
 

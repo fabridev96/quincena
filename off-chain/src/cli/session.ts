@@ -2,18 +2,18 @@ import type { BuiltTx, MeshWallet } from "@meshsdk/core";
 
 import { hasBundledBlueprint } from "../core/blueprint.js";
 import type { Deployment } from "../core/certificate.js";
+import { waitForTx } from "../core/chain.js";
 import type { Quincena } from "../core/quincena.js";
 import type { ProtocolSettings } from "../core/settings.js";
 import {
-  type ChainProvider,
   connectFromEnv,
   deploymentFile,
   loadDeployment,
   loadEnv,
   type QuincenaEnv,
   topupOnDevnet,
-  waitForTx,
 } from "../node/index.js";
+import type { ChainProvider } from "../provider/index.js";
 
 /** What a wallet needs to send a transaction. */
 export type Sender = { provider: ChainProvider; wallet: MeshWallet };

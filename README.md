@@ -10,6 +10,7 @@ quincena/
 ├── AGENTS.md                   # Guidance for AI coding agents (CLAUDE.md imports it)
 ├── on-chain/                   # Aiken
 ├── off-chain/                  # MeshJS (TypeScript)
+├── frontend/                   # React: the web app, on preprod
 ├── devnet/                     # Yaci DevKit (TypeScript)
 ├── blueprint/                  # CIP-57 Plutus blueprint (drop or build plutus.json here)
 ├── spec/                       # Protocol specification (plain Markdown)
@@ -20,6 +21,7 @@ quincena/
 ## Quick Start
 
 ```bash
+just frontend # Open the web app, on preprod (needs an API key: see below)
 just build    # Build all components (on-chain first, so the blueprint exists)
 just test     # Build the blueprint, then run every component's tests in order
 just lint     # Check the format, the types, the structure and the language
@@ -52,6 +54,25 @@ The `off-chain/` directory contains the transaction building and submission logi
 just build-off-chain
 just test-off-chain
 ```
+
+## Frontend: React
+
+The web app runs against **preprod**. It needs two things:
+
+1. **An API key.** Create a *Cardano Blockfrost* port for preprod at [demeter.run](https://demeter.run), and write its key in `frontend/.env.local`:
+
+   ```bash
+   cp frontend/.env.example frontend/.env.local
+   ```
+2. **A browser wallet on preprod,** like [Lace](https://www.lace.io) or [Eternl](https://eternl.io), with test ada from the [faucet](https://docs.cardano.org/cardano-testnets/tools/faucet). You do not need it to check a deposit.
+
+Then run one command, and open the address that it prints:
+
+```bash
+just frontend
+```
+
+One wallet is enough to try everything: press **Use my own address, to test alone**, and make a 10-minute deposit. You can withdraw after 3 minutes, and recover what is left after 18.
 
 ## contracts-library (beta)
 

@@ -37,7 +37,7 @@ describe("configuration", () => {
         mnemonic: ["one", "two"],
         provider: {
           kind: "blockfrost",
-          url: "https://key.cardano-preprod.blockfrost-m1.demeter.run/api/v0",
+          urlOrKey: "https://key.cardano-preprod.blockfrost-m1.demeter.run/api/v0",
         },
       },
     });

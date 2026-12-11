@@ -14,12 +14,13 @@ import { cancelParts, claimParts, vestingDatumToData } from "@contracts-library/
 import { config as loadDotenv } from "dotenv";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { resolveNetwork, waitForTx, waitUntil } from "../node/index.js";
+import { resolveNetwork } from "../node/index.js";
 import { paymentKeyOf } from "./address.js";
 import { LOVELACE, quantityOf } from "./assets.js";
 import { hasBundledBlueprint } from "./blueprint.js";
 import type { Deployment } from "./certificate.js";
-import { balanceOf } from "./deposit.js";
+import { waitForTx, waitUntil } from "./chain.js";
+import { balanceOf, type Deposit } from "./deposit.js";
 import { Quincena } from "./quincena.js";
 import { launchSettings, ProtocolSettings } from "./settings.js";
 import type { DepositTerms } from "./terms.js";
@@ -69,6 +70,12 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
   const addressOf = (wallet: MeshWallet) => wallet.getChangeAddress();
   const as = (wallet: MeshWallet) =>
     new Quincena({ provider, network, wallet, deployment });
+
+  async function findDeposit(certificate: string): Promise<Deposit> {
+    const deposit = await as(client).deposits.find(certificate);
+    if (deposit === null) throw new Error("The deposit is not on chain");
+    return deposit;
+  }
 
   /** Sign with the payer, submit, and wait until it is on chain. */
   async function send(built: BuiltTx, wallet: MeshWallet): Promise<void> {
@@ -160,7 +167,7 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
     abandoned = second.certificate;
 
     // The contractor checks the deposit before starting to work.
-    const deposit = await as(contractor).deposits.find(claimed);
+    const deposit = await findDeposit(claimed);
     expect(deposit.payment).toEqual({ policyId: "", assetName: "", total: PAY });
     expect(deposit.datum.beneficiary.hash).toBe(paymentKeyOf(terms.contractor));
     expect(quantityOf(deposit.utxo, LOVELACE)).toBe(PAY);
@@ -209,22 +216,22 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
     it("the contractor claims what was earned, more than once", async () => {
       const quincena = as(contractor);
       await waitUntil(provider, terms.startTime + PERIOD / 4);
-      const before = await quincena.deposits.find(claimed);
+      const before = await findDeposit(claimed);
       await send(await quincena.claim(before), contractor);
 
-      const after = await quincena.deposits.find(claimed);
+      const after = await findDeposit(claimed);
       const taken = PAY - quantityOf(after.utxo, LOVELACE);
       expect(taken).toBeGreaterThanOrEqual(PAY / 4n);
       expect(taken).toBeLessThan(PAY);
 
       await waitUntil(provider, (await quincena.now()) + 2 * SECOND);
       await send(await quincena.claim(after), contractor);
-      const last = await quincena.deposits.find(claimed);
+      const last = await findDeposit(claimed);
       expect(balanceOf(last, terms.startTime).claimed).toBeGreaterThan(taken);
     }, 120_000);
 
     it("nobody else can claim", async () => {
-      const { utxo, datum } = await as(client).deposits.find(claimed);
+      const { utxo, datum } = await findDeposit(claimed);
       const now = await as(client).now();
       const parts = claimParts({ vestingUtxo: utxo, datum, validFrom: now });
       // Without this part the transaction does not ask for the contractor's
@@ -236,7 +243,7 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
     });
 
     it("the contractor cannot take more than what was earned", async () => {
-      const { utxo, datum } = await as(contractor).deposits.find(claimed);
+      const { utxo, datum } = await findDeposit(claimed);
       const now = await as(contractor).now();
       // A datum that says the period is almost over.
       const faster = {
@@ -259,7 +266,7 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
     });
 
     it("the client cannot take the money back", async () => {
-      const { utxo, datum } = await as(client).deposits.find(claimed);
+      const { utxo, datum } = await findDeposit(claimed);
       const now = await as(client).now();
       // A datum that says the recovery date has passed.
       const old = { ...datum, startTime: 0, endTime: 1, recoveryTime: 2 };
@@ -275,9 +282,9 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
   it("after the end, the contractor gets everything and keeps the certificate", async () => {
     const quincena = as(contractor);
     await waitUntil(provider, terms.endTime);
-    await send(await quincena.claim(await quincena.deposits.find(claimed)), contractor);
+    await send(await quincena.claim(await findDeposit(claimed)), contractor);
 
-    await expect(quincena.deposits.find(claimed)).rejects.toThrow(/No open deposit/);
+    expect(await quincena.deposits.find(claimed)).toBeNull();
     const unit = quincena.policyId + claimed;
     const utxos = await provider.fetchAddressUTxOs(await addressOf(contractor), unit);
     expect(utxos).toHaveLength(1);
@@ -285,7 +292,7 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
 
   it("after the recovery date, the client gets what was not claimed", async () => {
     const quincena = as(client);
-    const deposit = await quincena.deposits.find(abandoned);
+    const deposit = await findDeposit(abandoned);
     await waitUntil(provider, terms.recoveryTime + SECOND);
     await send(await quincena.recover(deposit), client);
     expect(await quincena.deposits.list()).toHaveLength(0);
@@ -310,9 +317,9 @@ describe.runIf(canRun)("Quincena on a devnet", () => {
     await expectContractRejects(buildRaw(Object.values(parts), client));
 
     await waitUntil(provider, startTime + 5 * SECOND);
-    const deposit = await as(contractor).deposits.find(certificate);
+    const deposit = await findDeposit(certificate);
     await send(await as(contractor).claim(deposit), contractor);
-    const after = await as(contractor).deposits.find(certificate);
+    const after = await findDeposit(certificate);
     expect(quantityOf(after.utxo, LOVELACE)).toBeLessThan(PAY);
   }, 120_000);
 });

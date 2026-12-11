@@ -3,8 +3,9 @@ import { MeshWallet } from "@meshsdk/core";
 import type { Deployment } from "../core/certificate.js";
 import { Quincena } from "../core/quincena.js";
 import { ProtocolSettings } from "../core/settings.js";
+import { type ChainProvider, createProvider } from "../provider/index.js";
+import { resolveNetwork } from "./devnet.js";
 import type { QuincenaEnv } from "./env.js";
-import { type ChainProvider, createProvider, resolveNetwork } from "./provider.js";
 
 /**
  * Wire up a provider (Yaci devnet or Demeter, per the environment) and a

@@ -41,13 +41,21 @@ on-chain/
   validators/deposit_certificate.ak  the minting policy that applies them
 off-chain/src/
   core/     the protocol. It also runs in a browser
+  provider/ how we reach the chain, from Node.js or a browser
   node/     configuration, files and connection
   cli/      the terminal commands
   testing/  shared test data
+frontend/src/
+  chain/    reads the chain, and sends transactions
+  wallet/   the wallets of the browser (CIP-30)
+  pages/    one file for each screen
+  components/  the pieces that the screens share
+  text/     money and dates, for people
 spec/       what the protocol does, and why it is safe
 ```
 
-Dependencies go one way: `cli` → `node` → `core`. ESLint rejects the opposite.
+Dependencies go one way: `cli` → `node` → `provider` and `core`. ESLint rejects
+the opposite. `frontend/` uses `core` and `provider`, never `node` or `cli`.
 
 ## Style
 

@@ -9,7 +9,12 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const thisFile = relative(root, fileURLToPath(import.meta.url));
-const SKIPPED = new Set([thisFile, "off-chain/package-lock.json", "on-chain/aiken.lock"]);
+const SKIPPED = new Set([
+  thisFile,
+  "frontend/package-lock.json",
+  "off-chain/package-lock.json",
+  "on-chain/aiken.lock",
+]);
 
 const LETTERS = /[áéíóúüñ¿¡]/i;
 const WORDS =
